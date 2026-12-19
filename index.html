@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>CadenceLock — Keystroke Rhythm Authenticator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--panel2:#17223a;--line:#293653;--text:#eef3ff;--muted:#9ba9c4;--accent:#7c9cff;--good:#42d6a4;--bad:#ff7185;--warn:#ffd479}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#1b2b50 0,transparent 35%),var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
+main{width:min(980px,calc(100% - 32px));margin:38px auto 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#8da8ff,#6c5ce7);display:grid;place-items:center;font-size:22px;font-weight:800;color:white}.eyebrow{font-size:11px;letter-spacing:.16em;color:#9fb2e6;font-weight:700}.top h1{font-size:24px;margin:0}.status{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}
+.intro{margin:0 0 20px;color:var(--muted)}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:linear-gradient(160deg,rgba(25,37,63,.96),rgba(16,24,42,.98));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}.panel h2{font-size:17px;margin:0 0 5px}.sub{margin:0 0 18px;color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;margin-bottom:20px}.tab,button{font:inherit;border:0;cursor:pointer}.tab{padding:9px 14px;border-radius:10px;background:#202d49;color:var(--muted)}.tab[aria-pressed=true]{background:var(--accent);color:#081126;font-weight:750}
+label{display:block;font-size:13px;color:#cbd6ed;margin-bottom:8px}.field{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #3b4b6d;background:#0c1426;color:var(--text);font:inherit;outline:none}.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff22}.hint{font-size:12px;color:var(--muted);margin:8px 0 16px}.actions{display:flex;gap:9px;flex-wrap:wrap}.primary,.secondary{padding:11px 15px;border-radius:11px;font-weight:700}.primary{background:var(--accent);color:#081126}.secondary{background:#24324f;color:#dce6ff}.primary:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:7px;background:#26334d;border-radius:99px;overflow:hidden;margin:12px 0 7px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#6d8fff,#42d6a4);transition:width .25s}.smallrow{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.result{margin-top:17px;padding:13px 14px;border-radius:12px;background:#0c1426;border:1px solid var(--line);min-height:52px;color:var(--muted)}.result.good{border-color:#2c8e72;color:var(--good)}.result.bad{border-color:#a34a5b;color:var(--bad)}
+.range-wrap{margin:20px 0}.range-head{display:flex;justify-content:space-between;align-items:center}.range-head output{color:var(--accent);font-weight:750}.range{width:100%;accent-color:var(--accent)}.metric{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}.metric div{background:#0c1426;border:1px solid var(--line);border-radius:12px;padding:12px}.metric b{display:block;font-size:20px}.metric span{font-size:11px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:9px;margin-top:14px}.barrow{display:grid;grid-template-columns:34px 1fr 42px;align-items:center;gap:8px;font-size:11px;color:var(--muted)}.track{height:9px;background:#26334d;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px}.expected{background:#7895ff}.actual{background:#42d6a4}.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.history{padding:0;margin:0;list-style:none}.history li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #26334d;font-size:12px}.history li:last-child{border:0}.history em{font-style:normal;color:var(--muted)}.empty{color:var(--muted);font-size:12px}
+footer{margin-top:18px;text-align:center;color:#7888a8;font-size:11px}
+@media(max-width:760px){main{margin-top:22px}.grid{grid-template-columns:1fr}.panel{padding:18px}.top h1{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><div class="logo" aria-hidden="true">C</div><div><div class="eyebrow">SCRIPT WARS 2026 · TASK 01</div><h1>CadenceLock <span style="color:#8ea5ff">/ Lite</span></h1></div></div>
+    <div class="status" id="profileStatus" role="status">NO PROFILE</div>
+  </header>
+  <p class="intro">Your passphrase is the key. Your typing rhythm is the signature. Enroll three times, then verify your cadence.</p>
+  <div class="grid">
+    <section class="panel" aria-labelledby="workTitle">
+      <h2 id="workTitle">Authentication console</h2>
+      <p class="sub">Use the same passphrase for all three enrollment samples.</p>
+      <div class="tabs" role="group" aria-label="Application mode">
+        <button class="tab" id="enrollTab" aria-pressed="true">Enroll profile</button>
+        <button class="tab" id="verifyTab" aria-pressed="false">Unlock / Verify</button>
+      </div>
+      <label for="phraseInput" id="inputLabel">Enrollment passphrase</label>
+      <input class="field" id="phraseInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your passphrase…" aria-describedby="inputHint">
+      <p class="hint" id="inputHint">Paste is disabled. Type naturally; Backspace corrections are supported.</p>
+      <div class="actions">
+        <button class="primary" id="submitBtn">Save sample 1 / 3</button>
+        <button class="secondary" id="clearBtn" type="button">Clear input</button>
+        <button class="secondary" id="resetBtn" type="button">Reset profile</button>
+      </div>
+      <div class="progress" aria-label="Enrollment progress"><span id="progressFill"></span></div>
+      <div class="smallrow"><span id="progressText">0 of 3 samples collected</span><span id="charCount">0 characters</span></div>
+      <div class="result" id="feedback" role="status" aria-live="polite">Ready. Choose a mode and start typing.</div>
+      <div class="range-wrap">
+        <div class="range-head"><label for="tolerance">Tolerance (allowed timing deviation)</label><output id="toleranceValue" for="tolerance">35%</output></div>
+        <input class="range" id="tolerance" type="range" min="10" max="100" step="5" value="35">
+        <div class="smallrow"><span>Strict</span><span>More forgiving</span></div>
+      </div>
+      <div class="metric">
+        <div><b id="sampleMetric">0 / 3</b><span>ENROLLMENT SAMPLES</span></div>
+        <div><b id="scoreMetric">—</b><span>LAST MATCH SCORE</span></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <h2>Cadence visualization</h2>
+      <p class="sub">Expected profile vs. your latest attempt, one gap at a time.</p>
+      <div class="legend"><span><i class="dot" style="background:#7895ff"></i>Expected</span><span><i class="dot" style="background:#42d6a4"></i>Actual</span></div>
+      <div class="bars" id="cadenceBars"><p class="empty">Complete an enrollment sample or verification attempt to see timing bars.</p></div>
+      <div style="height:18px"></div>
+      <h2>Recent attempts</h2>
+      <p class="sub">Last five verification results, stored in this browser.</p>
+      <ul class="history" id="history"><li class="empty">No attempts yet.</li></ul>
+    </aside>
+  </div>
+  <footer>PURE VANILLA HTML · CSS · JAVASCRIPT · HIGH-RESOLUTION PERFORMANCE TIMING</footer>
+</main>
+<script>
+(() => {
+  "use strict";
+  const STORAGE_KEY = "cadencelock_lite_profile_v1";
+  const HISTORY_KEY = "cadencelock_lite_history_v1";
+  const $ = id => document.getElementById(id);
+  const input = $("phraseInput");
+  let mode = "enroll";
+  let timestamps = [];
+  let profile = loadProfile();
+  let samples = [];
+  let history = loadHistory();
+  let lastScore = null;
+
+  function loadProfile() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }
+    catch { return null; }
+  }
+  function loadHistory() {
+    try { const value = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); return Array.isArray(value) ? value.slice(0,5) : []; }
+    catch { return []; }
+  }
+  function saveProfile() { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); }
+  function setFeedback(message, type = "") {
+    const box = $("feedback"); box.textContent = message; box.className = "result" + (type ? " " + type : "");
+  }
+  function intervals(times) {
+    const gaps = [];
+    for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
+    return gaps;
+  }
+  function resetAttempt() {
+    input.value = ""; timestamps = []; $("charCount").textContent = "0 characters";
+    input.focus();
+  }
+  function setMode(next) {
+    mode = next; resetAttempt();
+    $("enrollTab").setAttribute("aria-pressed", String(mode === "enroll"));
+    $("verifyTab").setAttribute("aria-pressed", String(mode === "verify"));
+    $("inputLabel").textContent = mode === "enroll" ? "Enrollment passphrase" : "Verification passphrase";
+    $("submitBtn").textContent = mode === "enroll" ? `Save sample ${samples.length + 1} / 3` : "Verify rhythm";
+    $("inputHint").textContent = mode === "enroll" ? "Paste is disabled. Type the same passphrase three times." : "Paste is disabled. Type the enrolled passphrase with your natural rhythm.";
+    setFeedback(mode === "enroll" ? "Enrollment mode. Type your passphrase, then save the sample." : (profile ? "Verification mode. Type your enrolled passphrase." : "No enrolled profile. Complete enrollment first." ));
+    render();
+  }
+  function syncCount() { $("charCount").textContent = `${input.value.length} characters`; }
+  function handleKeydown(event) {
+    if (event.target !== input) return;
+    if (event.repeat) { event.preventDefault(); return; }
+    if (event.key === "Backspace") {
+      event.preventDefault();
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      if (start !== end) {
+        const removeCount = end - start;
+        input.value = input.value.slice(0,start) + input.value.slice(end);
+        timestamps.splice(start, removeCount);
+        input.setSelectionRange(start,start);
+      } else if (start > 0) {
+        input.value = input.value.slice(0,start-1) + input.value.slice(start);
+        timestamps.splice(start-1,1);
+        input.setSelectionRange(start-1,start-1);
+      }
+      syncCount(); event.preventDefault(); return;
+    }
+    if (event.key === "Delete") { event.preventDefault(); return; }
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      // Keep the timing array aligned with the text position; normal typing is appended.
+      const pos = input.selectionStart ?? input.value.length;
+      if (pos !== input.value.length || (input.selectionStart !== input.selectionEnd)) {
+        // For deterministic timing, edits in the middle replace the text with a clean attempt.
+        setFeedback("Please type from left to right. Use Backspace for corrections.", "bad");
+        event.preventDefault(); return;
+      }
+      timestamps.push(performance.now());
+    }
+  }
+  input.addEventListener("keydown", handleKeydown);
+  input.addEventListener("paste", e => { e.preventDefault(); setFeedback("Paste is blocked. Please type the passphrase.", "bad"); });
+  input.addEventListener("drop", e => e.preventDefault());
+  input.addEventListener("input", () => {
+    // Defensive synchronization if text is changed by an input method other than keydown.
+    if (timestamps.length > input.value.length) timestamps.length = input.value.length;
+    syncCount();
+  });
+  $("enrollTab").addEventListener("click", () => setMode("enroll"));
+  $("verifyTab").addEventListener("click", () => setMode("verify"));
+  $("clearBtn").addEventListener("click", resetAttempt);
+  $("resetBtn").addEventListener("click", () => {
+    profile = null; samples = []; localStorage.removeItem(STORAGE_KEY); resetAttempt();
+    setFeedback("Profile reset. Enroll again to create a new rhythm profile."); render();
+  });
+  $("tolerance").addEventListener("input", () => {
+    $("toleranceValue").textContent = `${$("tolerance").value}%`;
+  });
+  $("submitBtn").addEventListener("click", submitAttempt);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAttempt(); } });
+
+  function submitAttempt() {
+    const phrase = input.value;
+    if (!phrase || timestamps.length !== phrase.length) {
+      setFeedback("Type a passphrase first. Timing data must match every character.", "bad"); return;
+    }
+    const gaps = intervals(timestamps);
+    if (mode === "enroll") {
+      if (samples.length && phrase !== samples[0].phrase) {
+        setFeedback("Passphrase changed. Clear the enrollment and use the same phrase for all three samples.", "bad"); return;
+      }
+      if (samples.length && gaps.length !== samples[0].gaps.length) {
+        setFeedback("This sample length does not match the earlier samples. Try again.", "bad"); return;
+      }
+      samples.push({phrase, gaps});
+      if (samples.length === 3) {
+        const average = gaps.map((_, i) => samples.reduce((sum, sample) => sum + sample.gaps[i], 0) / 3);
+        profile = {phrase, expectedGaps: average, enrolledAt: new Date().toISOString(), sampleCount: 3};
+        saveProfile();
+        setFeedback("Enrollment complete. Your rhythm profile is saved in this browser. Switch to Unlock / Verify.", "good");
+      } else {
+        setFeedback(`Sample ${samples.length} of 3 saved. Type the same passphrase again for the next sample.`, "good");
+      }
+      resetAttempt(); render(); return;
+    }
+    if (!profile) { setFeedback("No profile found. Enroll your passphrase three times first.", "bad"); return; }
+    if (phrase !== profile.phrase) { recordAttempt(0, false, "Wrong passphrase"); setFeedback("ACCESS DENIED — passphrase does not match.", "bad"); resetAttempt(); return; }
+    if (gaps.length !== profile.expectedGaps.length) { recordAttempt(0, false, "Length mismatch"); setFeedback("ACCESS DENIED — timing sequence length does not match.", "bad"); resetAttempt(); return; }
+    const tolerance = Number($("tolerance").value) / 100;
+    const score = scoreRhythm(profile.expectedGaps, gaps, tolerance);
+    const passed = score >= 70;
+    lastScore = score;
+    recordAttempt(score, passed, passed ? "Unlocked" : "Denied");
+    renderBars(profile.expectedGaps, gaps);
+    $("scoreMetric").textContent = `${Math.round(score)}%`;
+    setFeedback(`${passed ? "ACCESS GRANTED" : "ACCESS DENIED"} — rhythm similarity ${score.toFixed(1)}%. ${passed ? "Welcome back." : "Try again with your enrolled typing rhythm."}`, passed ? "good" : "bad");
+    resetAttempt(); render();
+  }
+  // Each gap earns 100 points at an exact match, falling linearly to 0 at the tolerance boundary.
+  // Example: expected 200ms, actual 300ms, tolerance 50% => 0 points for that gap.
+  function scoreRhythm(expected, actual, tolerance) {
+    if (!expected.length) return 100;
+    const scores = expected.map((gap, i) => {
+      const allowed = Math.max(1, gap * tolerance);
+      return Math.max(0, 100 * (1 - Math.abs(actual[i] - gap) / allowed));
+    });
+    return scores.reduce((a,b) => a+b,0) / scores.length;
+  }
+  function recordAttempt(score, passed, label) {
+    history.unshift({time: new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}), score: Number(score.toFixed(1)), passed, label});
+    history = history.slice(0,5); localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  }
+  function renderBars(expected, actual) {
+    const wrap = $("cadenceBars"); wrap.innerHTML = "";
+    if (!expected.length) { wrap.innerHTML = '<p class="empty">No timing gaps for a one-character phrase.</p>'; return; }
+    expected.forEach((gap,i) => {
+      const row = document.createElement("div"); row.className = "barrow";
+      const max = Math.max(...expected, ...actual, 1);
+      const e = document.createElement("div"); e.className = "track";
+      const ef = document.createElement("div"); ef.className = "fill expected"; ef.style.width = `${Math.max(2,gap/max*100)}%`; e.append(ef);
+      const a = document.createElement("div"); a.className = "track";
+      const af = document.createElement("div"); af.className = "fill actual"; af.style.width = `${Math.max(2,actual[i]/max*100)}%`; a.append(af);
+      const index = document.createElement("span"); index.textContent = `#${i+1}`;
+      const value = document.createElement("span"); value.textContent = `${Math.round(actual[i])}`;
+      row.append(index,e,a,value); wrap.append(row);
+    });
+  }
+  function render() {
+    $("profileStatus").textContent = profile ? "PROFILE ENROLLED" : "NO PROFILE";
+    $("profileStatus").style.color = profile ? "var(--good)" : "var(--muted)";
+    const completed = mode === "enroll" ? samples.length : (profile ? 3 : samples.length);
+    $("sampleMetric").textContent = `${completed} / 3`;
+    $("progressFill").style.width = `${completed/3*100}%`;
+    $("progressText").textContent = `${completed} of 3 samples collected`;
+    $("submitBtn").textContent = mode === "enroll" ? `Save sample ${Math.min(samples.length+1,3)} / 3` : "Verify rhythm";
+    if (history.length) {
+      $("history").innerHTML = "";
+      history.forEach(item => {
+        const li = document.createElement("li");
+        const left = document.createElement("span"); left.textContent = `${item.time} · ${item.label}`;
+        const right = document.createElement("strong"); right.textContent = `${item.score}%`; right.style.color = item.passed ? "var(--good)" : "var(--bad)";
+        li.append(left,right); $("history").append(li);
+      });
+    } else $("history").innerHTML = '<li class="empty">No attempts yet.</li>';
+    if (profile && mode === "enroll" && samples.length === 0) samples = [];
+  }
+  render();
+  setMode(profile ? "verify" : "enroll");
+})();
+</script>
+</body>
+</html>
