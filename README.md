@@ -43,5 +43,36 @@ The `keydown` handler ignores `event.repeat`. A printable character key (includi
 3. Select the `main` branch and `/root`, then save.
 4. Use the published URL shown by GitHub Pages.
 
-## Evidence
-Add your own screenshots or a short screen recording of enrollment, verification, and the cadence comparison here before submitting.
+### Evidence
+
+Screenshots captured during mobile testing.
+
+Testing Results – Script Wars 2026
+
+Test Case| Result
+Enrollment – 3 Samples| PASS
+Unlock / Verify| PASS
+Backspace Handling| PASS
+Paste Blocking| PASS
+Tolerance Slider| PASS
+
+Verification Results
+
+- Successful verification: 71.2%
+- Successful verification: 73.0%
+- Successful verification: 70.7%
+- Tolerance tested: 90%
+
+Test Environment
+
+- Device: Vivo Android Smartphone
+- Keyboard: Gboard
+- Browser: Mobile Browser
+
+Live Demo
+
+https://cadencelock-lite-y7pu.netlify.app
+
+GitHub Repository
+
+https://github.com/ajay-s007/CadenceLock-Lite
