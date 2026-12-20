@@ -149,10 +149,21 @@ footer{margin-top:18px;text-align:center;color:#7888a8;font-size:11px}
   input.addEventListener("paste", e => { e.preventDefault(); setFeedback("Paste is blocked. Please type the passphrase.", "bad"); });
   input.addEventListener("drop", e => e.preventDefault());
   input.addEventListener("input", () => {
-    // Defensive synchronization if text is changed by an input method other than keydown.
-    if (timestamps.length > input.value.length) timestamps.length = input.value.length;
-    syncCount();
+  const currentLength = input.value.length;
+
+  // Remove timestamps for deleted characters
+  if (timestamps.length > currentLength) {
+    timestamps.length = currentLength;
+  }
+
+  // Add missing timestamps for Gboard input
+  while (timestamps.length < currentLength) {
+    timestamps.push(performance.now());
+  }
+
+  syncCount();
   });
+  
   $("enrollTab").addEventListener("click", () => setMode("enroll"));
   $("verifyTab").addEventListener("click", () => setMode("verify"));
   $("clearBtn").addEventListener("click", resetAttempt);
